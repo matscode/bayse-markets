@@ -1,35 +1,18 @@
 'use client';
 
-import { useEffect } from 'react';
+import { Suspense, useEffect } from 'react';
 import { useEvents } from '../lib/hooks';
 import { useEventStore } from '../lib/event-store';
-import type { EventSummary } from '../lib/api-types';
 import Button from './Button';
+import { useUrlEventSlug } from '../lib/use-url-event-slug';
 
-export default function EventSelect() {
-  // Use individual selectors to ensure proper reactivity
+function EventSelectInner() {
   const events = useEventStore((state) => state.events);
   const selectedEventSlug = useEventStore((state) => state.selectedEvent?.slug ?? null);
   const setEvents = useEventStore((state) => state.setEvents);
-  const setLoading = useEventStore((state) => state.setLoading);
-  const setError = useEventStore((state) => state.setError);
-  const selectEvent = useEventStore((state) => state.selectEvent);
 
-  // Fetch top 10 trending events
   const { data: eventsData, isLoading: fetchLoading, error: fetchError, refetch } = useEvents();
-
-  // Update store when data changes
-  useEffect(() => {
-    setLoading(fetchLoading);
-  }, [fetchLoading, setLoading]);
-
-  useEffect(() => {
-    if (fetchError) {
-      setError(fetchError.message);
-    } else {
-      setError(null);
-    }
-  }, [fetchError, setError]);
+  const { handleSelectEvent } = useUrlEventSlug();
 
   useEffect(() => {
     if (eventsData?.data) {
@@ -37,16 +20,12 @@ export default function EventSelect() {
     }
   }, [eventsData, setEvents]);
 
-  const handleSelect = (slug: string) => {
-    const event = events.find((ev) => ev.slug === slug);
-    if (event) {
-      selectEvent(event);
-    }
-  };
-
   if (fetchLoading && events.length === 0) {
     return (
-      <div className="h-10 w-full bg-gray-100 animate-pulse rounded" />
+      <div className="flex items-center space-x-2">
+        <div className="w-10 h-10 bg-gray-200 animate-pulse rounded"></div>
+        <div className="flex-1 h-10 bg-gray-100 animate-pulse rounded border border-gray-200"></div>
+      </div>
     );
   }
 
@@ -62,16 +41,31 @@ export default function EventSelect() {
   }
 
   return (
-    <select
-      value={selectedEventSlug || ''}
-      onChange={(e) => handleSelect(e.target.value)}
-      className="w-full px-3 py-2 border border-gray-200 rounded text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
-    >
-      {events.map((event) => (
-        <option key={event.slug} value={event.slug}>
-          {event.title}
-        </option>
-      ))}
-    </select>
+    <div className="flex items-center space-x-2">
+      <select
+        value={selectedEventSlug || ''}
+        onChange={(e) => handleSelectEvent(e.target.value)}
+        className="flex-1 px-3 py-2 border border-gray-200 rounded text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
+      >
+        {events.map((event) => (
+          <option key={event.slug} value={event.slug}>
+            {event.title}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
+export default function EventSelect() {
+  return (
+    <Suspense fallback={
+      <div className="flex items-center space-x-2">
+        <div className="w-10 h-10 bg-gray-200 animate-pulse rounded"></div>
+        <div className="flex-1 h-10 bg-gray-100 animate-pulse rounded border border-gray-200"></div>
+      </div>
+    }>
+      <EventSelectInner />
+    </Suspense>
   );
 }

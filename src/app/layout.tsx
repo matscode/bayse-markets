@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Onest, Archivo } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
@@ -24,6 +24,13 @@ export const metadata: Metadata = {
   description: "Market Details Page",
 };
 
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 5,
+  userScalable: true,
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -34,10 +41,10 @@ export default function RootLayout({
       lang="en"
       className={`${onest.className} ${archivo.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
+      <body className="min-h-full flex flex-col pb-16">
         <QueryProvider>
           <LoadingOverlay />
-          <section>
+          <section className="px-4">
             <header className="desktop-container border-b border-gray-100">
               <Navbar />
             </header>
@@ -49,7 +56,6 @@ export default function RootLayout({
               </aside>
             </section>
           </section>
-          <Footer />
         </QueryProvider>
       </body>
     </html>

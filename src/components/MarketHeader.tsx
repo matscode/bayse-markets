@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useEvent, useTicker, usePriceHistory } from "../lib/hooks";
 import { transformPriceHistory, transformTickerData } from "../lib/market-utils";
 import { TIME_PERIODS } from "../lib/config";
+import { formatClosingDate } from "../lib/utils";
 import Button from "./Button";
 import Image from "next/image";
 import MarketHeaderChart from "./MarketHeaderChart";
@@ -16,6 +17,7 @@ export default function MarketHeader({ eventSlug }: MarketHeaderProps) {
   // State for selected outcome and time period
   const [selectedOutcome, setSelectedOutcome] = useState<'YES' | 'NO'>('YES');
   const [selectedTimePeriod, setSelectedTimePeriod] = useState<TimePeriod>('1W');
+  const [copied, setCopied] = useState(false);
 
   // Fetch event data
   const { data: event, isLoading: eventLoading, error: eventError, refetch: refetchEvent } = useEvent(eventSlug);
@@ -90,7 +92,7 @@ export default function MarketHeader({ eventSlug }: MarketHeaderProps) {
       <div className="flex flex-col space-y-6">
         <div className="flex items-center space-x-7 w-full">
           <img
-            src={event.imageUrl || '/assets/images/placeholder.png'}
+            src={event.imageUrl || "/assets/images/placeholder.png"}
             alt={event.title}
             className="w-21 h-21 rounded-lg object-cover shrink-0"
           />
@@ -107,12 +109,24 @@ export default function MarketHeader({ eventSlug }: MarketHeaderProps) {
                 className="w-5 h-5"
               />
             </Button>
-            <Button variant={"transparent"} className="px-2">
-              <img
-                src="/assets/images/share.svg"
-                alt="Share"
-                className="w-5 h-5"
-              />
+            <Button
+              variant={"transparent"}
+              className="px-2"
+              onClick={() => {
+                navigator.clipboard.writeText(window.location.href);
+                setCopied(true);
+                setTimeout(() => setCopied(false), 2000);
+              }}
+            >
+              {copied ? (
+                <span className="text-xs text-green-600">Copied!</span>
+              ) : (
+                <img
+                  src="/assets/images/share.svg"
+                  alt="Share"
+                  className="w-5 h-5"
+                />
+              )}
             </Button>
           </div>
         </div>
@@ -120,20 +134,20 @@ export default function MarketHeader({ eventSlug }: MarketHeaderProps) {
         <section>
           <div className="flex items-center p-1.5 bg-[#F2F5FD] rounded-lg inline-block">
             <Button
-              variant={selectedOutcome === 'YES' ? "inverted" : "transparent"}
+              variant={selectedOutcome === "YES" ? "inverted" : "transparent"}
               size="sm"
               rounded={"sm"}
-              onClick={() => setSelectedOutcome('YES')}
+              onClick={() => setSelectedOutcome("YES")}
             >
-              {selectedMarket?.outcome1Label || 'Yes'}
+              {selectedMarket?.outcome1Label || "Yes"}
             </Button>
             <Button
-              variant={selectedOutcome === 'NO' ? "inverted" : "transparent"}
+              variant={selectedOutcome === "NO" ? "inverted" : "transparent"}
               size="sm"
               rounded={"sm"}
-              onClick={() => setSelectedOutcome('NO')}
+              onClick={() => setSelectedOutcome("NO")}
             >
-              {selectedMarket?.outcome2Label || 'No'}
+              {selectedMarket?.outcome2Label || "No"}
             </Button>
           </div>
         </section>
@@ -151,12 +165,18 @@ export default function MarketHeader({ eventSlug }: MarketHeaderProps) {
                   <>
                     {hasTrend && (
                       <img
-                        src={isPositiveTrend ? '/assets/images/trend-arrow-up.svg' : '/assets/images/trend-arrow-down.svg'}
+                        src={
+                          isPositiveTrend
+                            ? "/assets/images/trend-arrow-up.svg"
+                            : "/assets/images/trend-arrow-down.svg"
+                        }
                         alt="Trend"
                       />
                     )}
                     <span className="ml-1">
-                      <span className={`text-sm font-medium ${isPositiveTrend ? 'text-green-600' : isNegativeTrend ? 'text-red-600' : 'text-gray-500'}`}>
+                      <span
+                        className={`text-sm font-medium ${isPositiveTrend ? "text-green-600" : isNegativeTrend ? "text-red-600" : "text-gray-500"}`}
+                      >
                         {Math.abs(priceChangePercent).toFixed(1)}%
                       </span>{" "}
                       <span className="text-xs text-gray-500">today</span>
@@ -197,8 +217,8 @@ export default function MarketHeader({ eventSlug }: MarketHeaderProps) {
                 onClick={() => setSelectedTimePeriod(period)}
                 className={`py-1 px-2 text-sm ${
                   period === selectedTimePeriod
-                    ? 'text-white bg-[#032B69] font-bold rounded-md'
-                    : 'text-gray-400 hover:text-gray-700 font-medium'
+                    ? "text-white bg-[#032B69] font-bold rounded-md"
+                    : "text-gray-400 hover:text-gray-700 font-medium"
                 }`}
               >
                 {period}
@@ -208,27 +228,18 @@ export default function MarketHeader({ eventSlug }: MarketHeaderProps) {
         </div>
 
         {/* Bottom Stats Bar */}
-        <div className="flex justify-between items-center text-sm text-gray-600">
-          <div className="flex items-center space-x-1">
-            <img
-              src="/assets/images/chart.svg"
-              alt="Trades"
-            />
+        <div className="flex justify-center items-center text-sm text-gray-600 bg-[#fcfcfe] border-y border-[#F2F4F8] py-4 px-22 divide-x divide-[#F2F4F8]">
+          <div className="flex flex-1 justify-center items-center space-x-1">
+            <img src="/assets/images/chart.svg" alt="Trades" />
             <span>{tradeCount24h.toLocaleString()} Trades</span>
           </div>
-          <div className="flex items-center space-x-1">
-            <img
-              src="/assets/images/droplet.svg"
-              alt="Value"
-            />
+          <div className="flex flex-1 justify-center items-center space-x-1">
+            <img src="/assets/images/droplet.svg" alt="Value" />
             <span>₦{(volume24h / 1000).toFixed(0)}K</span>
           </div>
-          <div className="flex items-center space-x-1">
-            <img
-              src="/assets/images/clock.svg"
-              alt="Date"
-            />
-            <span>{new Date(event.closingDate).toLocaleDateString()}</span>
+          <div className="flex flex-1 justify-center items-center space-x-1">
+            <img src="/assets/images/clock.svg" alt="Date" />
+            <span>{formatClosingDate(event.closingDate)}</span>
           </div>
         </div>
       </div>

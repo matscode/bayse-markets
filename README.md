@@ -1,36 +1,81 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Bayse Markets - CLOB Market Detail Page
 
-## Getting Started
+A Next.js + TypeScript application that displays a CLOB (Central Limit Order Book) market detail page with live trading data from the Bayse Markets API.
 
-First, run the development server:
+**Live URL:** https://bayse.matsco.de
+
+## How to Run
 
 ```bash
+# Install dependencies
+npm install
+
+# Set your API key
+cp .env.example .env.local
+# Edit .env.local and add your NEXT_PUBLIC_BAYSE_PUBLIC_KEY
+
+# Start development server
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+
+# Open http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## How to Run Tests
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+# Run all tests
+npm test
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+# Run tests in watch mode
+npm run test:watch
 
-## Learn More
+# Run tests with coverage
+npm run test:coverage
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Design Decisions
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Architecture
+- **Next.js App Router** with TypeScript for type safety across the stack
+- **TanStack Query** for data fetching with automatic caching, polling, and error handling
+- **Zustand** for global state (selected event) with localStorage persistence
+- **Tailwind CSS v4** with CSS variables for theming
+- **Recharts** for price history visualization
+- **dayjs** for date formatting across timezones
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### API Proxy
+- Next.js rewrites proxy `/bayse-api/*` to `https://relay.bayse.markets/*` to avoid CORS
+- API key sent via `X-Public-Key` header (configured in `.env.local`)
+- Timeframe uses `24H` instead of `1D` per API requirements
 
-## Deploy on Vercel
+### State Management
+- Events list fetched via TanStack Query, stored in Zustand for dropdown
+- Selected event persisted to localStorage to maintain state on reload
+- URL query param `?event=` for shareable event selection (shallow routing)
+- Per-panel loading/error states - one panel failing doesn't affect others
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Component Structure
+- `MarketHeader` - Event info, price, chart, timeframe selector
+- `OrderBook` - Bid/ask depth ladder with cumulative bars
+- `MarketHeaderChart` - Recharts-based price history visualization
+- `EventSelect` - Dropdown with skeleton loader, URL-based selection
+- `BuySellPanel` - Order entry UI (presentation only, no write calls)
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Assumptions
+
+- Desktop-first layout (≥1280px) per Figma specification
+- Buy/Sell panel is UI-only - no actual order submission
+- Polling acceptable for live updates (no WebSocket)
+- Events list limited to top 10 trending open events
+- Price history uses decimal values (0-1) for Recharts compatibility
+- Invalid event slugs in URL gracefully fall back to persisted/first event
+
+## What I'd Improve with More Time
+
+1. **WebSocket integration** - Replace polling with market data WebSocket for real-time updates
+2. **Mobile layout** - Responsive design for tablet/mobile views
+3. **Order book aggregation** - Configurable depth grouping for levels
+4. **Trade tape pagination** - Load more trades on scroll
+5. **Market search** - Full search across all events, not just trending
+6. **Error boundaries** - Per-panel error boundaries with retry buttons
+7. **Unit tests** - More tests for data transformation logic and derived calculations
