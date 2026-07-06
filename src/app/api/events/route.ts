@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { API_BASE_URL, APP_CONFIG } from '../../../lib/config';
+import { BAYSE_API_URL, APP_CONFIG } from '../../../lib/config';
 
 export async function GET() {
   const publicKey = process.env.NEXT_PUBLIC_BAYSE_PUBLIC_KEY;
@@ -13,7 +13,7 @@ export async function GET() {
 
   try {
     const response = await fetch(
-      `${API_BASE_URL}/v1/pm/events?size=10&trending=true&status=open&currency=${APP_CONFIG.currency}`,
+      `${BAYSE_API_URL}/v1/pm/events?size=10&trending=true&status=open&currency=${APP_CONFIG.currency}`,
       {
         headers: {
           'X-Public-Key': publicKey,

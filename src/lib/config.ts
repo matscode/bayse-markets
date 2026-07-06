@@ -3,8 +3,9 @@
 
 import type { Currency } from './api-types';
 
-// API Configuration
-export const API_BASE_URL = 'https://relay.bayse.markets';
+// API Configuration - unique base path for proxy
+export const BAYSE_BASE_PATH = '/bayse-api';
+export const BAYSE_API_URL = 'https://relay.bayse.markets';
 
 // Detect if running in development
 const isDev = process.env.NODE_ENV === 'development';

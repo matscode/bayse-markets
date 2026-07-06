@@ -7,7 +7,7 @@ import type {
   TimePeriod,
   Currency,
 } from './api-types';
-import { API_BASE_URL } from './config';
+import { BAYSE_BASE_PATH } from './config';
 
 class BayseApiError extends Error {
   constructor(
@@ -33,7 +33,7 @@ async function fetchWithAuth<T>(
     );
   }
 
-  const url = `${API_BASE_URL}${endpoint}`;
+  const url = `${BAYSE_BASE_PATH}${endpoint}`;
 
   const response = await fetch(url, {
     ...options,
