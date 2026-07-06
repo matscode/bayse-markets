@@ -1,0 +1,81 @@
+export const marketHeaderMockData = {
+  // Market info
+  marketName: "Will Wizkid Win A Grammy Award?",
+  marketImage: "/assets/images/wizkid-trade-photo.png",
+  
+  // Price and chance data
+  currentPrice: 51, // 51%
+  priceChangeValue: -0.02,
+  priceChangePercent: -2,
+  priceChangePeriod: "today",
+  
+  // Chart data (for the line chart in the header) - 6 weeks of consecutive days
+  chartData: [
+    { date: "May 5", value: 0.45 },
+    { date: "May 6", value: 0.48 },
+    { date: "May 7", value: 0.42 },
+    { date: "May 8", value: 0.55 },
+    { date: "May 9", value: 0.60 },
+    { date: "May 10", value: 0.58 },
+    { date: "May 11", value: 0.50 },
+    { date: "May 12", value: 0.47 },
+    { date: "May 13", value: 0.52 },
+    { date: "May 14", value: 0.58 },
+    { date: "May 15", value: 0.53 },
+    { date: "May 16", value: 0.40 },
+    { date: "May 17", value: 0.43 },
+    { date: "May 18", value: 0.48 },
+    { date: "May 19", value: 0.55 },
+    { date: "May 20", value: 0.62 },
+    { date: "May 21", value: 0.59 },
+    { date: "May 22", value: 0.54 },
+    { date: "May 23", value: 0.58 },
+    { date: "May 24", value: 0.63 },
+    { date: "May 25", value: 0.60 },
+    { date: "May 26", value: 0.55 },
+    { date: "May 27", value: 0.58 },
+    { date: "May 28", value: 0.62 },
+    { date: "May 29", value: 0.65 },
+    { date: "May 30", value: 0.61 },
+    { date: "May 31", value: 0.58 },
+    { date: "Jun 1", value: 0.55 },
+    { date: "Jun 2", value: 0.52 },
+    { date: "Jun 3", value: 0.49 },
+    { date: "Jun 4", value: 0.46 },
+    { date: "Jun 5", value: 0.52 },
+    { date: "Jun 6", value: 0.58 },
+    { date: "Jun 7", value: 0.53 },
+    { date: "Jun 8", value: 0.48 },
+    { date: "Jun 9", value: 0.42 },
+    { date: "Jun 10", value: 0.38 },
+    { date: "Jun 11", value: 0.35 },
+    { date: "Jun 12", value: 0.40 },
+    { date: "Jun 13", value: 0.48 },
+    { date: "Jun 14", value: 0.52 },
+    { date: "Jun 15", value: 0.55 },
+    { date: "Jun 16", value: 0.58 },
+    { date: "Jun 17", value: 0.60 },
+    { date: "Jun 18", value: 0.56 },
+    { date: "Jun 19", value: 0.62 },
+    { date: "Jun 20", value: 0.58 },
+    { date: "Jun 21", value: 0.54 },
+    { date: "Jun 22", value: 0.50 },
+    { date: "Jun 23", value: 0.55 },
+    { date: "Jun 24", value: 0.52 },
+    { date: "Jun 25", value: 0.48 },
+    { date: "Jun 26", value: 0.45 },
+    { date: "Jun 27", value: 0.42 },
+    { date: "Jun 28", value: 0.40 },
+  ],
+  
+  // Stats data (150 Trades, ₦200K, 31st Oct, 2025)
+  stats: {
+    totalTrades: 150,
+    totalValue: 200000, // ₦200K
+    settlementDate: "31st Oct, 2025",
+  },
+  
+  // Time period tabs
+  timePeriods: ['All', '1M', '1W', '1D', '12H'],
+  activeTimePeriod: '1W',
+};
