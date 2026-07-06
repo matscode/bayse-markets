@@ -3,7 +3,6 @@ import { Onest, Archivo } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import BuySellPanel from "@/components/BuySellPanel";
-import Footer from "@/components/Footer";
 import QueryProvider from "@/components/QueryProvider";
 import LoadingOverlay from "@/components/LoadingOverlay";
 
