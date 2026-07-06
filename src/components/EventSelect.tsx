@@ -7,14 +7,13 @@ import type { EventSummary } from '../lib/api-types';
 import Button from './Button';
 
 export default function EventSelect() {
-  const {
-    events,
-    selectedEventSlug,
-    setEvents,
-    setLoading,
-    setError,
-    selectEvent,
-  } = useEventStore();
+  // Use individual selectors to ensure proper reactivity
+  const events = useEventStore((state) => state.events);
+  const selectedEventSlug = useEventStore((state) => state.selectedEvent?.slug ?? null);
+  const setEvents = useEventStore((state) => state.setEvents);
+  const setLoading = useEventStore((state) => state.setLoading);
+  const setError = useEventStore((state) => state.setError);
+  const selectEvent = useEventStore((state) => state.selectEvent);
 
   // Fetch top 10 trending events
   const { data: eventsData, isLoading: fetchLoading, error: fetchError, refetch } = useEvents();
@@ -38,8 +37,11 @@ export default function EventSelect() {
     }
   }, [eventsData, setEvents]);
 
-  const handleSelect = (event: EventSummary) => {
-    selectEvent(event);
+  const handleSelect = (slug: string) => {
+    const event = events.find((ev) => ev.slug === slug);
+    if (event) {
+      selectEvent(event);
+    }
   };
 
   if (fetchLoading && events.length === 0) {
@@ -62,10 +64,7 @@ export default function EventSelect() {
   return (
     <select
       value={selectedEventSlug || ''}
-      onChange={(e) => {
-        const event = events.find((ev) => ev.slug === e.target.value);
-        if (event) handleSelect(event);
-      }}
+      onChange={(e) => handleSelect(e.target.value)}
       className="w-full px-3 py-2 border border-gray-200 rounded text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
     >
       {events.map((event) => (

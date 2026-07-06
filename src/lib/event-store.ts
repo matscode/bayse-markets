@@ -33,20 +33,19 @@ export const useEventStore = create<EventState>()(
       setEvents: (events) => {
         const state = get();
         
-        // Ensure persisted selected event is in the list (for dropdown consistency)
-        let finalEvents = events;
-        if (state.selectedEvent && !events.some(e => e.slug === state.selectedEvent!.slug)) {
-          finalEvents = [state.selectedEvent, ...events];
+        // Skip if we already have a selected event from persistence
+        if (state.selectedEvent) {
+          // Just update events list, don't touch selectedEvent
+          set({ events });
+          return;
         }
         
         // Auto-select first event only on initial load (when no event selected)
-        if (!state.selectedEvent && finalEvents.length > 0) {
+        if (events.length > 0) {
           set({
-            events: finalEvents,
-            selectedEvent: finalEvents[0],
+            events,
+            selectedEvent: events[0],
           });
-        } else {
-          set({ events: finalEvents });
         }
       },
       
