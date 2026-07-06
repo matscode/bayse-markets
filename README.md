@@ -56,15 +56,12 @@ npm run test:coverage
 
 ### Component Structure
 - `MarketHeader` - Event info, price, chart, timeframe selector
-- `OrderBook` - Bid/ask depth ladder with cumulative bars
 - `MarketHeaderChart` - Recharts-based price history visualization
 - `EventSelect` - Dropdown with skeleton loader, URL-based selection
-- `BuySellPanel` - Order entry UI (presentation only, no write calls)
 
 ## Assumptions
 
 - Desktop-first layout (≥1280px) per Figma specification
-- Buy/Sell panel is UI-only - no actual order submission
 - Polling acceptable for live updates (no WebSocket)
 - Events list limited to top 10 trending open events
 - Price history uses decimal values (0-1) for Recharts compatibility
